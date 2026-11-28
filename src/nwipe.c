@@ -853,6 +853,13 @@ int main( int argc, char** argv )
             c2[i]->start_clock.tv_nsec = 0;
             c2[i]->end_clock.tv_sec = 0;
             c2[i]->end_clock.tv_nsec = 0;
+            c2[i]->start_wall.tv_sec = 0;
+            c2[i]->start_wall.tv_nsec = 0;
+
+            /* Initialise the duration, so that values from an earlier standalone
+             * secure erase on this drive can't appear in this wipe's summary/report */
+            c2[i]->exact_duration = 0;
+            c2[i]->duration_str[0] = '\0';
 
             /* Initialise the wipe_status flag, -1 = wipe not yet started */
             c2[i]->wipe_status = -1;

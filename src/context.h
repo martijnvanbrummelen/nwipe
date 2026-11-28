@@ -224,24 +224,28 @@ typedef struct nwipe_context_t_
     int temp1_flash_rate;  // number relates to one tenth of a second, so 2 means a flash on and off = 0.4s
     int temp1_flash_rate_counter;  // used by the gui for timing the flash rate
     int temp1_flash_rate_status;  // 0=blank 1=visible
-    time_t temp1_time;  // The time when temperature was last checked, seconds since epoch
+    time_t temp1_time;  // When temperature was last checked, NWIPE_ELAPSED_CLOCK seconds (0 = never checked)
     struct disk* templ_disk;  // Pointer to disk structure for hddtemp SCSI routines
     int wipe_status;  // Wipe finished = 0, wipe in progress = 1, wipe yet to start = -1.
     char wipe_status_txt[10];  // ERASED, FAILED, ABORTED, INSANITY
     int spinner_idx;  // Index into the spinner character array
-    char spinner_character[1];  // The current spinner character// Keep for legacy date/time stamps
+    char spinner_character[1];  // The current spinner character
     //
     // Keep for legacy date/time stamps
-    time_t start_time;  // Start time of wipe
-    time_t end_time;  // End time of wipe
-    double duration;  // Duration of the wipe in seconds
+    time_t start_time;  // Start date/time of wipe (wall clock), for display/certificate only, NOT for intervals.
+                        // If the system clock was changed during the wipe, nwipe_finalise_times() replaces it
+                        // with end_time minus the elapsed time (from NWIPE_ELAPSED_CLOCK) and logs a warning.
+    time_t end_time;  // End date/time of wipe (wall clock), for display/certificate only, NOT for intervals
+    //
+    // NEW: High-resolution timing fields
+    struct timespec start_clock;  // NWIPE_ELAPSED_CLOCK at start of wipe
+    struct timespec end_clock;  // NWIPE_ELAPSED_CLOCK at end of wipe
+    struct timespec start_wall;  // CLOCK_REALTIME at start of wipe (to detect clock changes)
+    double exact_duration;  // Duration of the wipe in seconds with decimal precision
+                            // from start_clock/end_clock (NWIPE_ELAPSED_CLOCK), to get
+                            // seconds without precision we can just cast e.g. to u64.
+    //
     char duration_str[36];  // The duration string in hh:mm:ss
-    //
-    // NEW: High-resolution timing fields for very fast small devices such as loop devices, for speed profiling
-    struct timespec start_clock;
-    struct timespec end_clock;
-    //
-    double exact_duration;  // Duration in seconds with decimal precision (e.g., 0.000250)
     u64 fsyncdata_errors;  // The number of fsyncdata errors across all passes.
     u64 io_retries;  // The number of I/O retries across all passes.
     char PDF_filename[FILENAME_MAX];  // The filename of the PDF certificate/report.
@@ -260,7 +264,7 @@ typedef struct nwipe_context_t_
     u64 HPA_sectors;  // The size of the host protected area in sectors
     char HPA_size_text[NWIPE_DEVICE_SIZE_TXT_LENGTH];  // Human readable size bytes, KB, MB, GB ..
     int HPA_display_toggle_state;  // 0 or 1 Used to toggle between "[1TB] [ 33C]" and [HDA STATUS]
-    time_t HPA_toggle_time;  // records a time, then if for instance 3 seconds has elapsed the display changes
+    time_t HPA_toggle_time;  // NWIPE_ELAPSED_CLOCK seconds; when e.g. 1 second has elapsed the display changes
     nwipe_io_mode_t io_mode;  // specific I/O method for a given drive, direct or cached.
     nwipe_io_direction_t io_direction;  // drive-specific I/O direction, forward/reverse or scatter.
     int test_use1;
