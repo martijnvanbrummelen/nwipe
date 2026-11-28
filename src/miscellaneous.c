@@ -190,34 +190,12 @@ void Determine_C_B_nomenclature( u64 qty, char* result, int result_array_size )
     }
 }
 
+/* Convert binary seconds into binary hours, minutes and seconds */
 void convert_seconds_to_hours_minutes_seconds( u64 total_seconds, int* hours, int* minutes, int* seconds )
 {
-    /* Convert binary seconds into binary hours, minutes and seconds */
-
-    if( total_seconds % 60 )
-    {
-        *minutes = total_seconds / 60;
-
-        *seconds = total_seconds - ( *minutes * 60 );
-    }
-    else
-    {
-        *minutes = total_seconds / 60;
-
-        *seconds = 0;
-    }
-    if( *minutes > 59 )
-    {
-        *hours = *minutes / 60;
-        if( *minutes % 60 )
-        {
-            *minutes = *minutes - ( *hours * 60 );
-        }
-        else
-        {
-            *minutes = 0;
-        }
-    }
+    *hours = (int) ( total_seconds / 3600 );
+    *minutes = (int) ( ( total_seconds % 3600 ) / 60 );
+    *seconds = (int) ( total_seconds % 60 );
 }
 
 void calculate_duration_string( nwipe_context_t* ctx )
