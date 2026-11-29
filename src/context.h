@@ -235,6 +235,8 @@ typedef struct nwipe_context_t_
     time_t start_time;  // Start date/time of wipe (wall clock), for display/certificate only, NOT for intervals.
                         // If the system clock was changed during the wipe, nwipe_finalise_times() replaces it
                         // with end_time minus the elapsed time (from NWIPE_ELAPSED_CLOCK) and logs a warning.
+    int start_time_calculated;  // Indicator if the wall clock has changed and the start_time was calculated.
+                                // 0 = No, 1 = Yes (from end_time minus exact_duration, see the comment above)
     time_t end_time;  // End date/time of wipe (wall clock), for display/certificate only, NOT for intervals
     //
     // NEW: High-resolution timing fields

@@ -846,6 +846,7 @@ int main( int argc, char** argv )
 
             /* Initialise the start and end time of the wipe (second resolution) */
             c2[i]->start_time = 0;
+            c2[i]->start_time_calculated = 0;
             c2[i]->end_time = 0;
 
             /* Initialise the start and end time of the wipe (high resolution millisecond/nanosecond resolution) */

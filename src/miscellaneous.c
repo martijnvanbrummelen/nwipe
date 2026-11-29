@@ -310,6 +310,7 @@ void nwipe_finalise_times( nwipe_context_t* c )
     clock_gettime( CLOCK_REALTIME, &end_wall );
     clock_gettime( NWIPE_ELAPSED_CLOCK, &c->end_clock );
 
+    c->start_time_calculated = 0;
     c->end_time = end_wall.tv_sec;
     c->exact_duration = nwipe_timespec_diff( &c->end_clock, &c->start_clock );
 
@@ -324,6 +325,7 @@ void nwipe_finalise_times( nwipe_context_t* c )
         /* Start = end - elapsed, rounded down to whole seconds like end_time */
         c->start_time =
             (time_t) ( (double) end_wall.tv_sec + (double) end_wall.tv_nsec / 1000000000.0 - c->exact_duration );
+        c->start_time_calculated = 1;
 
         strftime( recorded_str, sizeof( recorded_str ), "%Y/%m/%d %H:%M:%S", localtime_r( &recorded_start, &tm_buf ) );
         strftime(
