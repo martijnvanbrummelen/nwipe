@@ -47,6 +47,7 @@ jobs:
           category: wallclock
           output: sarif-results
           upload: never
+          upload-database: false
 
       - name: Fail on findings
         run: |
