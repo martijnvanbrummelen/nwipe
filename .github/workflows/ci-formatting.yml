@@ -21,13 +21,7 @@ jobs:
         run: sudo apt-get update
 
       - name: Install dependencies
-        run: sudo apt-get install -y build-essential pkg-config automake libncurses5-dev autotools-dev libparted-dev libconfig-dev libconfig++-dev dmidecode clang-format
-
-      - name: Install meson build system
-        run: sudo apt-get install -y meson ninja-build libjson-c-dev
-
-      - name: Build libnvme dependency
-        uses: ./.github/actions/build-libnvme
+        run: sudo apt-get install -y build-essential pkg-config automake libncurses5-dev autotools-dev libparted-dev libconfig-dev libconfig++-dev dmidecode clang-format libnvme-dev
 
       - name: Generate autogen files
         run: ./autogen.sh
