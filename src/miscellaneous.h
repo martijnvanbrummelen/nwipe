@@ -24,6 +24,9 @@
 #ifndef MISCELLANEOUS_H_
 #define MISCELLANEOUS_H_
 
+#include <stdint.h>
+#include <time.h>
+
 #define FOUR_DIGITS 4
 #define TWO_DIGITS 2
 
@@ -56,10 +59,29 @@ void strlower( char* str );
 u64 str_ascii_number_to_ll( char* );
 
 void Determine_C_B_nomenclature( u64, char*, int );
-
 void convert_seconds_to_hours_minutes_seconds( u64, int*, int*, int* );
-
 void calculate_duration_string( nwipe_context_t* ctx );
+
+/*
+ * Clock used for all elapsed-time measurement. CLOCK_BOOTTIME is monotonic like
+ * CLOCK_MONOTONIC (never jumps when the system clock is set by NTP, hwclock, date
+ * etc.) but also keeps counting while the machine is suspended, so the elapsed
+ * time of a wipe is always the real elapsed time.
+ */
+#define NWIPE_ELAPSED_CLOCK CLOCK_BOOTTIME
+
+/*
+ * A change of the system clock during a wipe of at least this many seconds is
+ * logged, and the start date/time is recalculated from the end date/time.
+ */
+#define NWIPE_CLOCK_CHANGE_THRESHOLD 1.0
+
+time_t nwipe_monotonic_now_seconds( void );
+uint64_t nwipe_monotonic_now_nanoseconds( void );
+double nwipe_monotonic_now_seconds_f( void );
+double nwipe_monotonic_elapsed_seconds_f( const struct timespec* start );
+void nwipe_record_start_times( nwipe_context_t* c );
+void nwipe_finalise_times( nwipe_context_t* c );
 
 int nwipe_strip_path( char*, char* );
 

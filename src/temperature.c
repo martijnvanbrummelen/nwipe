@@ -240,7 +240,7 @@ void* nwipe_update_temperature_thread( void* ptr )
     nwipe_misc_thread_data = nwipe_thread_data_ptr->nwipe_misc_thread_data;
 
     /* mark start second of update */
-    time_t nwipe_timemark = time( NULL );
+    time_t nwipe_timemark = nwipe_monotonic_now_seconds();
 
     /* update immediately on entry to thread */
     for( i = 0; i < nwipe_misc_thread_data->nwipe_enumerated; i++ )
@@ -256,9 +256,9 @@ void* nwipe_update_temperature_thread( void* ptr )
     {
         /* Update all drive/s but never repeat checking the
          * set of drive/s faster than once every 2 seconds */
-        if( time( NULL ) > ( nwipe_timemark + 1 ) )
+        if( nwipe_monotonic_now_seconds() > ( nwipe_timemark + 1 ) )
         {
-            nwipe_timemark = time( NULL );
+            nwipe_timemark = nwipe_monotonic_now_seconds();
 
             for( i = 0; i < nwipe_misc_thread_data->nwipe_enumerated; i++ )
             {
@@ -308,8 +308,11 @@ void nwipe_update_temperature( nwipe_context_t* c )
     float delta_t;
 
     /* avoid being called more often than 1x per 60 seconds */
-    time_t nwipe_time_now = time( NULL );
-    if( nwipe_time_now - c->temp1_time < 60 )
+    /* Monotonic clock: with time(), setting the system clock back would stop temperature
+     * updates until the clock caught up. temp1_time == 0 means never checked; test it
+     * explicitly because the monotonic clock may be under 60 seconds just after boot. */
+    time_t nwipe_time_now = nwipe_monotonic_now_seconds();
+    if( c->temp1_time != 0 && nwipe_time_now - c->temp1_time < 60 )
     {
         return;
     }
@@ -383,7 +386,7 @@ void nwipe_update_temperature( nwipe_context_t* c )
     /* Update the time stamp that records when we checked the temperature,
      * this is used by the GUI to check temperatures periodically, typically
      * every 60 seconds */
-    c->temp1_time = time( NULL );
+    c->temp1_time = nwipe_monotonic_now_seconds();
 
     gettimeofday( &tv_end, 0 );
     delta_t = timedifference_msec( tv_start, tv_end );

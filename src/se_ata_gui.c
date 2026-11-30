@@ -469,8 +469,9 @@ static void nwipe_gui_se_ata_monitor( nwipe_context_t* ctx, nwipe_se_ata_ctx* sa
     int user_aborted = 0;
     int gui_blank = 0;
 
-    /* Record start time (covers new & resumed erases) */
-    time( &ctx->start_time );
+    /* Record start time (covers new & resumed erases). Wall clock for the
+     * certificate's start date, elapsed-time clock for the duration. */
+    nwipe_record_start_times( ctx );
 
     werase( footer_window );
     nwipe_gui_amend_footer_window( ftr_progress_1, ftr_progress_2 );
@@ -680,6 +681,9 @@ static void nwipe_gui_se_ata_monitor( nwipe_context_t* ctx, nwipe_se_ata_ctx* sa
         user_aborted = 1;
     }
 
+    /* Record end time and duration once, when the erase has finished. */
+    calculate_duration_string( ctx );
+
     const char* ftr_results = ( !user_aborted && san->destructive_sanact )
         ? "Erase finished - press enter to create pdfs & return."
         : "Enter=Return";
@@ -801,9 +805,6 @@ static void nwipe_gui_se_ata_monitor( nwipe_context_t* ctx, nwipe_se_ata_ctx* sa
         box( main_window, 0, 0 );
         nwipe_gui_title( main_window, nwipe_gui_se_ata_title );
         wrefresh( main_window );
-
-        /* Record end time */
-        calculate_duration_string( ctx );
 
         timeout( 250 );
         keystroke = getch();

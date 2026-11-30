@@ -1026,6 +1026,21 @@ void nwipe_log_summary( nwipe_thread_data_ptr_t* ptrx, nwipe_context_t** ptr, in
         return;
     }
 
+    /* For a summary in the event of a system shutdown or user abort: a wipe that
+     * started but has no end_time was aborted, so record its end now. Important
+     * to do as end_time is used by the PDF report function. The duration is
+     * measured on the elapsed-time clock from the recorded start; if the system
+     * clock was changed during the wipe, the start time is recalculated and a
+     * warning logged. Done for all drives before any table is printed, so that
+     * warning appears above the tables instead of inside one. */
+    for( i = 0; i < nwipe_selected; i++ )
+    {
+        if( c[i]->start_time != 0 && c[i]->end_time == 0 )
+        {
+            nwipe_finalise_times( c[i] );
+        }
+    }
+
     /* Print the pass and verifications table */
 
     /* IMPORTANT: Keep maximum columns (line length) to 80 characters for use with 80x30 terminals, Shredos, ALT-F2 etc
@@ -1231,27 +1246,7 @@ void nwipe_log_summary( nwipe_thread_data_ptr_t* ptrx, nwipe_context_t** ptr, in
         total_throughput += c[i]->throughput;
 
         /* Retrieve the duration of the wipe in seconds and convert to hours and minutes and seconds */
-
-        if( c[i]->start_time != 0 && c[i]->end_time != 0 )
-        {
-            /* For a summary when the wipe has finished */
-            c[i]->duration = difftime( c[i]->end_time, c[i]->start_time );
-        }
-        else
-        {
-            if( c[i]->start_time != 0 && c[i]->end_time == 0 )
-            {
-                /* For a summary in the event of a system shutdown, user abort */
-                c[i]->duration = difftime( t, c[i]->start_time );
-
-                /* If end_time is zero, which may occur if the wipe is aborted, then set
-                 * end_time to current time. Important to do as endtime is used by
-                 * the PDF report function */
-                c[i]->end_time = time( &t );
-            }
-        }
-
-        total_duration_seconds = (u64) c[i]->duration;
+        total_duration_seconds = (u64) c[i]->exact_duration;
 
         /* Convert binary seconds into three binary variables, hours, minutes and seconds */
         convert_seconds_to_hours_minutes_seconds( total_duration_seconds, &hours, &minutes, &seconds );
