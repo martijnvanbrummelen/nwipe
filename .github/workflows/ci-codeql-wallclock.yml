@@ -1,0 +1,64 @@
+name: ci-codeql-wallclock
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-codeql-wallclock-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config automake libncurses5-dev autotools-dev libparted-dev libconfig-dev libconfig++-dev dmidecode meson ninja-build libjson-c-dev libnvme-dev
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+          # Only our queries: without this, CodeQL also runs its default
+          # security suite and this job would fail on unrelated findings.
+          config: |
+            disable-default-queries: true
+            queries:
+              - uses: ./.github/codeql/wallclock
+
+      - name: Build
+        run: |
+          ./autogen.sh
+          ./configure
+          make -j"$(nproc)"
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: wallclock
+          output: sarif-results
+          upload: never
+
+      - name: Fail on findings
+        run: |
+          shopt -s nullglob
+          files=(sarif-results/*.sarif)
+          test ${#files[@]} -gt 0 || { echo "no SARIF output"; exit 1; }
+          jq -r '
+            .runs[].results[] |
+              ((.relatedLocations // []) | map({key: (.id|tostring), value: "\(.physicalLocation.artifactLocation.uri):\(.physicalLocation.region.startLine)"}) | from_entries) as $rel |
+              "\(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine): " +
+              (.message.text | gsub("\\[(?<t>[^\\]]*)\\]\\((?<i>[0-9]+)\\)"; "\(.t) (\($rel[.i] // "?"))"))
+          ' "${files[@]}"
+          n=$(jq -s '[.[].runs[].results[]] | length' "${files[@]}")
+          echo "$n wall-clock finding(s)"
+          test "$n" -eq 0

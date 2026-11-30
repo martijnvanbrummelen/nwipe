@@ -273,7 +273,7 @@ double nwipe_monotonic_elapsed_seconds_f( const struct timespec* start )
  */
 void nwipe_record_start_times( nwipe_context_t* c )
 {
-    clock_gettime( CLOCK_REALTIME, &c->start_wall );
+    clock_gettime( CLOCK_REALTIME, &c->start_wall ); /* wallclock-diff-ok: clock-change detection */
     clock_gettime( NWIPE_ELAPSED_CLOCK, &c->start_clock );
     c->start_time = c->start_wall.tv_sec;
 } /* nwipe_record_start_times */
@@ -300,7 +300,7 @@ void nwipe_finalise_times( nwipe_context_t* c )
     double clock_change;
     time_t recorded_start;
 
-    clock_gettime( CLOCK_REALTIME, &end_wall );
+    clock_gettime( CLOCK_REALTIME, &end_wall ); /* wallclock-diff-ok: clock-change detection */
     clock_gettime( NWIPE_ELAPSED_CLOCK, &c->end_clock );
 
     c->start_time_calculated = 0;
