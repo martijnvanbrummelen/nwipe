@@ -23,9 +23,9 @@ jobs:
           - { suffix: "",                    cflags: "",                     makeflags: "" }
           - { suffix: "-warnings",           cflags: "-g -O0 -Wall -Wextra", makeflags: "" }
           - { suffix: "-warnings-as-errors", cflags: "-g -O0 -Wall -Wextra", makeflags: "AM_CFLAGS=-Werror AM_CXXFLAGS=-Werror" }
-          - { suffix: "-std-c99",            cflags: "-g -O2 -std=c99",      makeflags: "" }
-          - { suffix: "-std-c11",            cflags: "-g -O2 -std=c11",      makeflags: "" }
-          - { suffix: "-std-c17",            cflags: "-g -O2 -std=c17",      makeflags: "" }
+          - { suffix: "-std-c99", cflags: "-g -O2 -std=c99", makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
+          - { suffix: "-std-c11", cflags: "-g -O2 -std=c11", makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
+          - { suffix: "-std-c17", cflags: "-g -O2 -std=c17", makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
 
     steps:
       - name: Checkout repository
