@@ -22,7 +22,6 @@
 #include <stdint.h>
 #include <errno.h>
 #include <dirent.h>
-#include <sys/time.h>
 
 #include "nwipe.h"
 #include "context.h"
@@ -215,12 +214,6 @@ int nwipe_init_temperature( nwipe_context_t* c )
     return 0;
 }
 
-float timedifference_msec( struct timeval tv_start, struct timeval tv_end )
-{
-    /* helper function for time measurement in msec */
-    return ( tv_end.tv_sec - tv_start.tv_sec ) * 1000.0f + ( tv_end.tv_usec - tv_start.tv_usec ) / 1000.0f;
-}
-
 void* nwipe_update_temperature_thread( void* ptr )
 {
     int i;
@@ -298,8 +291,7 @@ void nwipe_update_temperature( nwipe_context_t* c )
     char temperature[256];
     FILE* fptr;
     int idx;
-    struct timeval tv_start;
-    struct timeval tv_end;
+    uint64_t start_ns;
     float delta_t;
 
     /* avoid being called more often than 1x per 60 seconds */
@@ -313,7 +305,7 @@ void nwipe_update_temperature( nwipe_context_t* c )
     }
 
     /* measure time it takes to get the temperatures */
-    gettimeofday( &tv_start, 0 );
+    start_ns = nwipe_monotonic_now_nanoseconds();
 
     /* try to get temperatures from hwmon, standard */
     if( c->templ_has_hwmon_data == 1 )
@@ -391,8 +383,7 @@ void nwipe_update_temperature( nwipe_context_t* c )
      * every 60 seconds */
     c->temp1_time = nwipe_monotonic_now_seconds();
 
-    gettimeofday( &tv_end, 0 );
-    delta_t = timedifference_msec( tv_start, tv_end );
+    delta_t = (float) ( nwipe_monotonic_now_nanoseconds() - start_ns ) / 1000000.0f;
     if( nwipe_options.verbose )
     {
         nwipe_log( NWIPE_LOG_NOTICE, "get temperature for %s took %f ms", c->device_name, delta_t );
