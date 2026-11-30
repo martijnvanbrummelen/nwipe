@@ -198,6 +198,7 @@ void convert_seconds_to_hours_minutes_seconds( u64 total_seconds, int* hours, in
     *seconds = (int) ( total_seconds % 60 );
 }
 
+/* Used for ATA and NVMe secure erase standalone functions. */
 void calculate_duration_string( nwipe_context_t* ctx )
 {
     int hours = 0;
