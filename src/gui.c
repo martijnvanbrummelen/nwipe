@@ -6370,7 +6370,7 @@ void nwipe_gui_preview_org_customer( int mode )
             /*******************************
              * Retrieve system date and time
              */
-            time( &t );
+            time( &t ); /* wallclock-ok: date display */
             mvwprintw( main_window, 15, tab2, ": %s", ctime( &t ) );
 
             /* ************
@@ -6581,7 +6581,7 @@ void nwipe_gui_set_date_time( void )
             /*******************************
              * Retrieve system date and time
              */
-            time( &t );
+            time( &t ); /* wallclock-ok: date display */
             mvwprintw( main_window, 2, tab1, "%s", ctime( &t ) );
 
             /* ************

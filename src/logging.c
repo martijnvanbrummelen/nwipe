@@ -79,7 +79,7 @@ void nwipe_log( nwipe_log_t level, const char* format, ... )
     }
 
     /* Get the current time. */
-    t = time( NULL );
+    t = time( NULL ); /* wallclock-ok: log timestamp */
     p = localtime( &t );
 
     /* Position of writing to current log string */
@@ -1205,7 +1205,7 @@ void nwipe_log_summary( nwipe_thread_data_ptr_t* ptrx, nwipe_context_t** ptr, in
     total_throughput = 0;
 
     /* Get the current time. */
-    t = time( NULL );
+    t = time( NULL ); /* wallclock-ok: log timestamp */
     p = localtime( &t );
     /* IMPORTANT: Keep maximum columns (line length) to 80 characters for use with 80x30 terminals, Shredos, ALT-F2 etc
      * --------------------------------01234567890123456789012345678901234567890123456789012345678901234567890123456789-*/
