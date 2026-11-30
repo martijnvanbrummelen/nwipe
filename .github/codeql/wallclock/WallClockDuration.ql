@@ -1,5 +1,5 @@
 /**
- * @name Duration computed from wall-clock time
+ * @name Wall-clock difference or comparison
  * @description Subtracting or comparing two wall-clock readings (time(), gettimeofday(),
  *              clock_gettime(CLOCK_REALTIME)) gives a wrong result when the
  *              system clock is stepped (NTP, date -s, RTC sync). Use a
@@ -120,6 +120,6 @@ where
     e2.getEnclosingStmt() = e.getEnclosingStmt() and
     e2.getLocation().getStartColumn() < e.getLocation().getStartColumn()
   )
-select e, "Duration from wall-clock values: $@ and $@. Use a nwipe_monotonic_* helper, or mark a deliberate difference with 'wallclock-diff-ok'.",
+select e, "Wall-clock values subtracted or compared: $@ and $@. Use a nwipe_monotonic_* helper for durations, or mark a deliberate difference with a 'wallclock-diff-ok' comment.",
   min(Expr s, Expr t | flagged(e, s, t) | s order by s.getLocation().getStartLine()), "this reading",
   max(Expr s, Expr t | flagged(e, s, t) | t order by t.getLocation().getStartLine()), "this reading"

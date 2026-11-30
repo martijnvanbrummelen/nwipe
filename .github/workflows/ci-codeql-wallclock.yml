@@ -9,11 +9,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  wallclock:
+  analyze:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: read   # lets the action read its config/feature flags; nothing is uploaded
 
     steps:
       - name: Checkout repository
