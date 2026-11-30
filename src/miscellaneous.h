@@ -79,9 +79,9 @@ void calculate_duration_string( nwipe_context_t* ctx );
  */
 #define NWIPE_CLOCK_CHANGE_THRESHOLD 1.0
 
-time_t nwipe_monotonic_seconds( void );
-uint64_t nwipe_monotonic_nanoseconds( void );
-double nwipe_monotonic_seconds_f( void );
+time_t nwipe_monotonic_now_seconds( void );
+uint64_t nwipe_monotonic_now_nanoseconds( void );
+double nwipe_monotonic_now_seconds_f( void );
 double nwipe_monotonic_elapsed_seconds_f( const struct timespec* start );
 void nwipe_record_start_times( nwipe_context_t* c );
 void nwipe_finalise_times( nwipe_context_t* c );

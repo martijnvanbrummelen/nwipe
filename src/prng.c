@@ -819,7 +819,7 @@ int nwipe_aes_ctr_prng_read( NWIPE_PRNG_READ_SIGNATURE )
 /* einfacher LCG zum Seed-Befüllen – nur für Benchmark, kein Kryptokram */
 static void nwipe_prng_make_seed( unsigned char* seed, size_t len )
 {
-    unsigned long t = (unsigned long) nwipe_monotonic_nanoseconds();
+    unsigned long t = (unsigned long) nwipe_monotonic_now_nanoseconds();
     unsigned long x = ( t ^ 0xA5A5A5A5UL ) + (unsigned long) (uintptr_t) seed;
 
     for( size_t i = 0; i < len; i++ )
@@ -928,7 +928,7 @@ static void nwipe_prng_bench_one( const nwipe_prng_t* prng,
         return;
     }
 
-    const double t0 = nwipe_monotonic_seconds_f();
+    const double t0 = nwipe_monotonic_now_seconds_f();
     double now = t0;
 
     if( live && live->enabled && live->is_tty )
@@ -947,7 +947,7 @@ static void nwipe_prng_bench_one( const nwipe_prng_t* prng,
         }
 
         out->bytes += (unsigned long long) io_block;
-        now = nwipe_monotonic_seconds_f();
+        now = nwipe_monotonic_now_seconds_f();
 
         /* rotate cursor while running */
         nwipe_prng_live_tick_if_due( live, now );
@@ -988,7 +988,7 @@ int nwipe_prng_benchmark_all_live( double seconds_per_prng,
     live.enabled = ( live_print ? 1 : 0 );
     live.is_tty = ( live.enabled ? ( isatty( fileno( stdout ) ) ? 1 : 0 ) : 0 );
     live.spin_idx = 0;
-    live.last_tick = nwipe_monotonic_seconds_f();
+    live.last_tick = nwipe_monotonic_now_seconds_f();
     snprintf( live.msg, sizeof( live.msg ), "Testing PRNG performance" );
 
     for( size_t i = 0; i < max; i++ )
@@ -1004,7 +1004,7 @@ int nwipe_prng_benchmark_all_live( double seconds_per_prng,
             {
                 /* single status line with spinner showing current PRNG */
                 nwipe_prng_live_set_msg_for_prng( &live, prng );
-                live.last_tick = nwipe_monotonic_seconds_f();
+                live.last_tick = nwipe_monotonic_now_seconds_f();
                 nwipe_prng_live_render_spinner( &live, /*advance=*/0 );
             }
         }

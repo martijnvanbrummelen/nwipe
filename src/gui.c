@@ -239,7 +239,7 @@ static void nwipe_gui_draw_acs_prefix( WINDOW* w, int y, int x )
 /* Simple deterministic seed for benchmarking (no external deps). */
 static void nwipe_gui_make_bench_seed( unsigned char* seed, size_t len )
 {
-    unsigned long t = (unsigned long) nwipe_monotonic_nanoseconds();
+    unsigned long t = (unsigned long) nwipe_monotonic_now_nanoseconds();
     unsigned long x = ( t ^ 0xA5A5A5A5UL ) + (unsigned long) (uintptr_t) seed;
 
     for( size_t i = 0; i < len; i++ )
@@ -304,7 +304,7 @@ static void nwipe_gui_bench_one_prng( const nwipe_prng_t* prng,
         return;
     }
 
-    const double t0 = nwipe_monotonic_seconds_f();
+    const double t0 = nwipe_monotonic_now_seconds_f();
     double now = t0;
 
     while( ( now - t0 ) < target_seconds )
@@ -317,7 +317,7 @@ static void nwipe_gui_bench_one_prng( const nwipe_prng_t* prng,
         }
 
         out->bytes += (unsigned long long) io_block;
-        now = nwipe_monotonic_seconds_f();
+        now = nwipe_monotonic_now_seconds_f();
     }
 
     out->seconds = now - t0;
@@ -1272,7 +1272,7 @@ void nwipe_gui_select( int count, nwipe_context_t** c )
     stdscr_lines_previous = stdscr_lines;
     stdscr_cols_previous = stdscr_cols;
 
-    time_t temperature_check_time = nwipe_monotonic_seconds();
+    time_t temperature_check_time = nwipe_monotonic_now_seconds();
 
     /* Used in the selection loop to trap a failure of the timeout(), getch() mechanism to block for the designated
      * period */
@@ -1497,7 +1497,7 @@ void nwipe_gui_select( int count, nwipe_context_t** c )
                 /* print the drive model and serial number */
                 wprintw( main_window, " %s/%s", c[i + offset]->device_model, c[i + offset]->device_serial_no );
 
-                if( c[i + offset]->HPA_toggle_time + 1 < nwipe_monotonic_seconds() )
+                if( c[i + offset]->HPA_toggle_time + 1 < nwipe_monotonic_now_seconds() )
                 {
                     switch( c[i + offset]->HPA_display_toggle_state )
                     {
@@ -1509,7 +1509,7 @@ void nwipe_gui_select( int count, nwipe_context_t** c )
                             c[i + offset]->HPA_display_toggle_state = 0;
                             break;
                     }
-                    c[i + offset]->HPA_toggle_time = nwipe_monotonic_seconds();
+                    c[i + offset]->HPA_toggle_time = nwipe_monotonic_now_seconds();
                 }
             }
             else
@@ -1586,7 +1586,7 @@ void nwipe_gui_select( int count, nwipe_context_t** c )
         /* Initialise the iteration counter */
         iteration_counter = 0;
 
-        previous_iteration_timestamp = nwipe_monotonic_seconds();
+        previous_iteration_timestamp = nwipe_monotonic_now_seconds();
 
         /* Calculate Maximum allowed iterations per second */
         expected_iterations = ( 1000 / GETCH_BLOCK_MS ) * 8;
@@ -1623,7 +1623,7 @@ void nwipe_gui_select( int count, nwipe_context_t** c )
 
             iteration_counter++;
 
-            if( previous_iteration_timestamp == nwipe_monotonic_seconds() )
+            if( previous_iteration_timestamp == nwipe_monotonic_now_seconds() )
             {
                 if( iteration_counter > expected_iterations )
                 {
@@ -1638,7 +1638,7 @@ void nwipe_gui_select( int count, nwipe_context_t** c )
             {
                 /* new second, so reset counter */
                 iteration_counter = 0;
-                previous_iteration_timestamp = nwipe_monotonic_seconds();
+                previous_iteration_timestamp = nwipe_monotonic_now_seconds();
             }
 
             /* We don't necessarily use all of these. For future reference these are some CTRL+key values
@@ -2077,9 +2077,9 @@ void nwipe_gui_select( int count, nwipe_context_t** c )
              * so that the drive temperatures are updated and also the line toggle that
              * occurs with the HPA status and the drive size & temperature.
              */
-            if( nwipe_monotonic_seconds() > ( temperature_check_time + 1 ) )
+            if( nwipe_monotonic_now_seconds() > ( temperature_check_time + 1 ) )
             {
-                temperature_check_time = nwipe_monotonic_seconds();
+                temperature_check_time = nwipe_monotonic_now_seconds();
                 validkeyhit = 1;
             }
 
@@ -5311,7 +5311,7 @@ void nwipe_gui_list( int count, char* window_title, char** list, int* selected_e
     stdscr_cols_previous = stdscr_cols;
 
     /* Used to refresh the window every second */
-    time_t check_time = nwipe_monotonic_seconds();
+    time_t check_time = nwipe_monotonic_now_seconds();
 
     /* Used in the selection loop to trap a failure of the timeout(), getch() mechanism to block for the designated
      * period */
@@ -5478,7 +5478,7 @@ void nwipe_gui_list( int count, char* window_title, char** list, int* selected_e
         /* Initialise the iteration counter */
         iteration_counter = 0;
 
-        previous_iteration_timestamp = nwipe_monotonic_seconds();
+        previous_iteration_timestamp = nwipe_monotonic_now_seconds();
 
         /* Calculate Maximum allowed iterations per second */
         expected_iterations = ( 1000 / GETCH_BLOCK_MS ) * 8;
@@ -5515,7 +5515,7 @@ void nwipe_gui_list( int count, char* window_title, char** list, int* selected_e
 
             iteration_counter++;
 
-            if( previous_iteration_timestamp == nwipe_monotonic_seconds() )
+            if( previous_iteration_timestamp == nwipe_monotonic_now_seconds() )
             {
                 if( iteration_counter > expected_iterations )
                 {
@@ -5530,7 +5530,7 @@ void nwipe_gui_list( int count, char* window_title, char** list, int* selected_e
             {
                 /* new second, so reset counter */
                 iteration_counter = 0;
-                previous_iteration_timestamp = nwipe_monotonic_seconds();
+                previous_iteration_timestamp = nwipe_monotonic_now_seconds();
             }
 
             /* We don't necessarily use all of these. For future reference these are some CTRL+key values
@@ -5620,9 +5620,9 @@ void nwipe_gui_list( int count, char* window_title, char** list, int* selected_e
              * so that the drive temperatures are updated and also the line toggle that
              * occurs with the HPA status and the drive size & temperature.
              */
-            if( nwipe_monotonic_seconds() > ( check_time + 1 ) )
+            if( nwipe_monotonic_now_seconds() > ( check_time + 1 ) )
             {
-                check_time = nwipe_monotonic_seconds();
+                check_time = nwipe_monotonic_now_seconds();
                 validkeyhit = 1;
             }
 
@@ -7809,7 +7809,7 @@ void* nwipe_gui_status( void* ptr )
      * period, initialise the counter */
     int iteration_counter = 0;
 
-    time_t previous_iteration_timestamp = nwipe_monotonic_seconds();
+    time_t previous_iteration_timestamp = nwipe_monotonic_now_seconds();
 
     /* Calculate Maximum allowed iterations per second (typically 20), which is double the expected iterations
      * (typically 10) */
@@ -7818,7 +7818,7 @@ void* nwipe_gui_status( void* ptr )
     if( nwipe_time_start == 0 )
     {
         /* This is the first time that we have been called. */
-        nwipe_time_start = nwipe_monotonic_seconds() - 1;
+        nwipe_time_start = nwipe_monotonic_now_seconds() - 1;
     }
 
     nwipe_gui_amend_footer_window( *p_end_wipe_footer, "" );
@@ -7850,7 +7850,7 @@ void* nwipe_gui_status( void* ptr )
          * detect that speed increase here and therefore close down nwipe. This doesn't affect the use of the tmux
          * terminal by which you can detach and reattach to running nwipe processes. tmux still works correctly.
          */
-        if( previous_iteration_timestamp == nwipe_monotonic_seconds() )
+        if( previous_iteration_timestamp == nwipe_monotonic_now_seconds() )
         {
             if( iteration_counter > expected_iterations )
             {
@@ -7865,13 +7865,13 @@ void* nwipe_gui_status( void* ptr )
         {
             /* new second, so reset counter */
             iteration_counter = 0;
-            previous_iteration_timestamp = nwipe_monotonic_seconds();
+            previous_iteration_timestamp = nwipe_monotonic_now_seconds();
         }
 
         /* Get the current time. */
         if( nwipe_active && terminate_signal != 1 )
         {
-            nwipe_time_now = nwipe_monotonic_seconds();
+            nwipe_time_now = nwipe_monotonic_now_seconds();
             nwipe_time_stopped = nwipe_time_now;
         }
         else
@@ -8086,7 +8086,7 @@ void* nwipe_gui_status( void* ptr )
                 /* Decide once per refresh (not per drive) which throughput to show.
                  * Time based, so the period doesn't depend on the number of drives,
                  * the refresh rate or key presses ending halfdelay() early. */
-                show_instantaneous = ( nwipe_monotonic_seconds() / THROUGHPUT_TOGGLE_SECONDS ) & 1;
+                show_instantaneous = ( nwipe_monotonic_now_seconds() / THROUGHPUT_TOGGLE_SECONDS ) & 1;
 
                 /* Print information for the user. */
                 for( i = offset; i < offset + slots && i < count; i++ )
@@ -8410,7 +8410,7 @@ int compute_stats( void* ptr )
      * With time(), setting the system clock back would stall the speedring
      * until the clock caught up again.
      */
-    time_t nwipe_time_now = nwipe_monotonic_seconds();
+    time_t nwipe_time_now = nwipe_monotonic_now_seconds();
 
     nwipe_misc_thread_data->throughput = 0;
     nwipe_misc_thread_data->maxeta = 0;

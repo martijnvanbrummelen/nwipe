@@ -232,36 +232,36 @@ static double nwipe_timespec_diff_seconds_f( const struct timespec* end, const s
  * timeouts and rate calculations only. It has no relation to the calendar date,
  * so it must not be shown to the user as a date/time or passed to localtime().
  */
-time_t nwipe_monotonic_seconds( void )
+time_t nwipe_monotonic_now_seconds( void )
 {
     struct timespec ts;
 
     clock_gettime( NWIPE_ELAPSED_CLOCK, &ts );
     return (time_t) ts.tv_sec;
-} /* nwipe_monotonic_seconds */
+} /* nwipe_monotonic_now_seconds */
 
 /*
  * Current time on the monotonic clock in nanoseconds. Only meaningful as a
  * difference between two calls, or as a varying value (e.g. for a seed);
  * not a date/time and must not be shown to the user or passed to localtime().
  */
-uint64_t nwipe_monotonic_nanoseconds( void )
+uint64_t nwipe_monotonic_now_nanoseconds( void )
 {
     struct timespec ts;
 
     clock_gettime( NWIPE_ELAPSED_CLOCK, &ts );
     return (uint64_t) ts.tv_sec * 1000000000ULL + (uint64_t) ts.tv_nsec;
-} /* nwipe_monotonic_nanoseconds */
+} /* nwipe_monotonic_now_nanoseconds */
 
 /*
  * Current time on the monotonic clock in seconds with fraction. Only meaningful
  * as a difference between two calls (e.g. now - t0) for timing intervals; not a
  * date/time and must not be shown to the user or passed to localtime().
  */
-double nwipe_monotonic_seconds_f( void )
+double nwipe_monotonic_now_seconds_f( void )
 {
-    return (double) nwipe_monotonic_nanoseconds() / 1000000000.0;
-} /* nwipe_monotonic_seconds_f */
+    return (double) nwipe_monotonic_now_nanoseconds() / 1000000000.0;
+} /* nwipe_monotonic_now_seconds_f */
 
 /*
  * Seconds (with fraction) elapsed on NWIPE_ELAPSED_CLOCK since *start.
