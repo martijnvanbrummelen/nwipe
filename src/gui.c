@@ -239,7 +239,7 @@ static void nwipe_gui_draw_acs_prefix( WINDOW* w, int y, int x )
 /* Simple deterministic seed for benchmarking (no external deps). */
 static void nwipe_gui_make_bench_seed( unsigned char* seed, size_t len )
 {
-    unsigned long t = (unsigned long) nwipe_monotonic_now_ns();
+    unsigned long t = (unsigned long) nwipe_monotonic_nanoseconds();
     unsigned long x = ( t ^ 0xA5A5A5A5UL ) + (unsigned long) (uintptr_t) seed;
 
     for( size_t i = 0; i < len; i++ )
@@ -304,7 +304,7 @@ static void nwipe_gui_bench_one_prng( const nwipe_prng_t* prng,
         return;
     }
 
-    const double t0 = nwipe_monotonic_now();
+    const double t0 = nwipe_monotonic_seconds_f();
     double now = t0;
 
     while( ( now - t0 ) < target_seconds )
@@ -317,7 +317,7 @@ static void nwipe_gui_bench_one_prng( const nwipe_prng_t* prng,
         }
 
         out->bytes += (unsigned long long) io_block;
-        now = nwipe_monotonic_now();
+        now = nwipe_monotonic_seconds_f();
     }
 
     out->seconds = now - t0;
@@ -8580,7 +8580,7 @@ int compute_stats( void* ptr )
             /* Calculate the average throughput since the start of the wipe, on the monotonic clock.
              * Guard against a zero elapsed time right after the start (division by zero). */
             {
-                double elapsed = nwipe_monotonic_elapsed( &c[i]->start_clock );
+                double elapsed = nwipe_monotonic_elapsed_seconds_f( &c[i]->start_clock );
                 if( elapsed > 0.0 )
                 {
                     c[i]->throughput = (double) c[i]->round_done / elapsed;

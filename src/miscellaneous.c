@@ -222,15 +222,15 @@ void calculate_duration_string( nwipe_context_t* ctx )
  * Difference end - start in seconds, with fraction. Both timespecs must come
  * from the same clock. The result is negative if end is earlier than start.
  */
-static double nwipe_timespec_diff( const struct timespec* end, const struct timespec* start )
+static double nwipe_timespec_diff_seconds_f( const struct timespec* end, const struct timespec* start )
 {
     return (double) ( end->tv_sec - start->tv_sec ) + (double) ( end->tv_nsec - start->tv_nsec ) / 1000000000.0;
-} /* nwipe_timespec_diff */
+} /* nwipe_timespec_diff_seconds_f */
 
 /*
- * Whole seconds from NWIPE_ELAPSED_CLOCK. Use for intervals, timeouts and rate
- * calculations only. It has no relation to the calendar date, so it must never be
- * shown to the user as a date/time or passed to localtime().
+ * Current time on the monotonic clock in whole seconds. Use for intervals,
+ * timeouts and rate calculations only. It has no relation to the calendar date,
+ * so it must not be shown to the user as a date/time or passed to localtime().
  */
 time_t nwipe_monotonic_seconds( void )
 {
@@ -245,34 +245,34 @@ time_t nwipe_monotonic_seconds( void )
  * difference between two calls, or as a varying value (e.g. for a seed);
  * not a date/time and must not be shown to the user or passed to localtime().
  */
-uint64_t nwipe_monotonic_now_ns( void )
+uint64_t nwipe_monotonic_nanoseconds( void )
 {
     struct timespec ts;
 
     clock_gettime( NWIPE_ELAPSED_CLOCK, &ts );
     return (uint64_t) ts.tv_sec * 1000000000ULL + (uint64_t) ts.tv_nsec;
-} /* nwipe_monotonic_now_ns */
+} /* nwipe_monotonic_nanoseconds */
 
 /*
  * Current time on the monotonic clock in seconds with fraction. Only meaningful
  * as a difference between two calls (e.g. now - t0) for timing intervals; not a
  * date/time and must not be shown to the user or passed to localtime().
  */
-double nwipe_monotonic_now( void )
+double nwipe_monotonic_seconds_f( void )
 {
-    return (double) nwipe_monotonic_now_ns() / 1000000000.0;
-} /* nwipe_monotonic_now */
+    return (double) nwipe_monotonic_nanoseconds() / 1000000000.0;
+} /* nwipe_monotonic_seconds_f */
 
 /*
  * Seconds (with fraction) elapsed on NWIPE_ELAPSED_CLOCK since *start.
  */
-double nwipe_monotonic_elapsed( const struct timespec* start )
+double nwipe_monotonic_elapsed_seconds_f( const struct timespec* start )
 {
     struct timespec now;
 
     clock_gettime( NWIPE_ELAPSED_CLOCK, &now );
-    return nwipe_timespec_diff( &now, start );
-} /* nwipe_monotonic_elapsed */
+    return nwipe_timespec_diff_seconds_f( &now, start );
+} /* nwipe_monotonic_elapsed_seconds_f */
 
 /*
  * Record the start of a wipe: start_wall/start_time from the system clock and
@@ -312,11 +312,11 @@ void nwipe_finalise_times( nwipe_context_t* c )
 
     c->start_time_calculated = 0;
     c->end_time = end_wall.tv_sec;
-    c->exact_duration = nwipe_timespec_diff( &c->end_clock, &c->start_clock );
+    c->exact_duration = nwipe_timespec_diff_seconds_f( &c->end_clock, &c->start_clock );
 
     /* Elapsed time on the system clock minus the real elapsed time = how far the system
      * clock was stepped during the wipe (positive = forward, negative = back). */
-    clock_change = nwipe_timespec_diff( &end_wall, &c->start_wall ) - c->exact_duration;
+    clock_change = nwipe_timespec_diff_seconds_f( &end_wall, &c->start_wall ) - c->exact_duration;
 
     if( clock_change >= NWIPE_CLOCK_CHANGE_THRESHOLD || clock_change <= -NWIPE_CLOCK_CHANGE_THRESHOLD )
     {
