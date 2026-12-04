@@ -86,3 +86,8 @@ check_PROGRAMS = test_round_size
 TESTS = test_round_size
 test_round_size_SOURCES = $(top_srcdir)/tests/unit/test_round_size.c round_size.c round_size.h
 test_round_size_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src -I$(top_builddir)
+
+check_PROGRAMS += test_hotplug_policy
+TESTS += test_hotplug_policy
+test_hotplug_policy_SOURCES = $(top_srcdir)/tests/unit/test_hotplug_policy.c hotplug_policy.c hotplug_policy.h
+test_hotplug_policy_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src -I$(top_builddir)
