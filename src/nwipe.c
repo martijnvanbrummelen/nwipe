@@ -40,6 +40,7 @@
 #include "gui.h"
 #include "temperature.h"
 #include "miscellaneous.h"
+#include "hotplug.h"
 
 #include <sys/ioctl.h> /* FIXME: Twice Included */
 #include <sys/shm.h>
@@ -511,6 +512,20 @@ int main( int argc, char** argv )
             cleanup();
             exit( 2 );
         }
+    }
+
+    if( nwipe_options.hotplug )
+    {
+        if( nwipe_optind != argc )
+        {
+            nwipe_log( NWIPE_LOG_WARNING,
+                       "hotplug mode ignores explicit device arguments; only newly inserted disks will be wiped." );
+        }
+
+        return_status = nwipe_hotplug_run();
+        cleanup();
+        check_for_autopoweroff();
+        return return_status;
     }
 
     if( nwipe_optind == argc )
