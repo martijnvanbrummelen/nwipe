@@ -13,7 +13,7 @@ This is a minor release that adds one new feature and fixes a warning, a CI issu
 
 Because cumulative averages smooth out fluctuations and become increasingly slow to react the longer a wipe runs, an average figure can mask sudden performance drops for hours on large-capacity drives. Monitoring real-time throughput allows you to immediately spot thermal throttling, shingled magnetic recording (SMR) cache saturation, USB-to-SATA bridge bottlenecks, or bad sectors triggering lengthy firmware error-recovery retries, as well as observe the natural mechanical slowdown as a spinning platter moves from the fast outer tracks to the denser inner cylinders.
 
-Drive throughput now alternates every 5 seconds between instantaneous and average speeds. #829 Thanks @PartialVolume 
+Drive throughput now alternates every 5 seconds between instantaneous and average speeds. #829 #835 Thanks @PartialVolume 
 
 # Fixes
 - On the system focused PDF report, PRNG type was incorrectly reported as `N/A to method` when a PRNG was being used. This was corrected so that if a PRNG is used the type was correctly displayed on the report. #825 Thanks @PartialVolume 
@@ -22,14 +22,36 @@ Drive throughput now alternates every 5 seconds between instantaneous and averag
 
 - CI: Fix libnvme builds & add distro packaging runner- libnvme compiles were failing due to a Python issue #832 Thanks @desertwitch ⁠
 
-## What's Changed (auto generated)
+- Switches to using the monotonic clock for all duration calculations. In case the wall clock changes, wipe start time is calculated from wipe end time - wipe duration. Usually wipe end_time is the correct time (e.g. after an NTP sync mid-wipe), in any case the wipe start_time and wipe end_time will now always agree. #836 Thanks @desertwitch 
+
+- Fixes a bug in convert_seconds_to_hours_minutes_seconds where hours was never set to zero if the given duration was under an hour, which resulted in the previous device's hour value being used for (leaking into) the current device. Thanks @desertwitch 
+
+- Increase buffer duration_str size in drive context to silence a warning that occurs in gcc 14.2.0 but not in gcc 13.2.0 #831 Thanks @PartialVolume 
+
+- Security & Stability Hardening
+This release resolves several memory safety issues, resource leaks, and undefined behaviours identified under strict compiler checks and hardened build configurations:
+• Memory Safety & Buffer Overflows: Fixed potential out-of-bounds writes when parsing CLI path arguments (--exclude, --logfile, --PDFreportpath), resolved a stack overflow in partial-block PRNG output (Fibonacci/XORoshiro), and prevented a heap overflow in the GUI customer list.
+• Resource & I/O Handling: Corrected a popen/fclose mismatch when reading /proc/version, fixed memory leaks, and added missing validation checks for fread in customer CSV parsing and hwmon temperature reads.
+• Standards Compliance & Compiler Warnings: Resolved undefined behaviour caused by realpath() aliasing its input/output buffers, fixed an incorrect memset size in conf.c, initialised elapsed time variables in the GUI status display, and replaced the non-standard %m format specifier in log strings. #833 Thanks @desertwitch 
+
+
+## What's Changed 0.43.0 to 0.43.2
+* Fix: prng type is always incorrectly set as N/A to method. by @PartialVolume in https://github.com/martijnvanbrummelen/nwipe/pull/825
+* Update version string to 0.43.1 by @PartialVolume in https://github.com/martijnvanbrummelen/nwipe/pull/826
 * Include nwipe packaging status in README by @desertwitch in https://github.com/martijnvanbrummelen/nwipe/pull/827
 * feat(gui): Added instantaneous throughput by @PartialVolume in https://github.com/martijnvanbrummelen/nwipe/pull/829
 * Fix spacing in throughput display in GUI by @PartialVolume in https://github.com/martijnvanbrummelen/nwipe/pull/830
 * Increase duration_str to silence a warning in Debian gcc 14.2.0 by @PartialVolume in https://github.com/martijnvanbrummelen/nwipe/pull/831
 * CI: Fix libnvme builds & add distro packaging runner by @desertwitch in https://github.com/martijnvanbrummelen/nwipe/pull/832
+* Release v0.43.2 with new features and fixes by @PartialVolume in https://github.com/martijnvanbrummelen/nwipe/pull/834
+* bugfix(gui): toggle avg/inst throughput by time, not per-drive counter by @desertwitch in https://github.com/martijnvanbrummelen/nwipe/pull/835
+* Use monotonic clock for duration and start time calculation by @desertwitch in https://github.com/martijnvanbrummelen/nwipe/pull/836
+* Bugfixes, portability and CI improvements by @desertwitch in https://github.com/martijnvanbrummelen/nwipe/pull/833
+* Add CI to detect wall-clock use & use monotonic clock for temperature by @desertwitch in https://github.com/martijnvanbrummelen/nwipe/pull/837
+* fix(ci): increase static analysis speed by @desertwitch in https://github.com/martijnvanbrummelen/nwipe/pull/838
 
-**Full Changelog**: https://github.com/martijnvanbrummelen/nwipe/compare/v0.43.1...v0.43.2
+
+**Full Changelog**: https://github.com/martijnvanbrummelen/nwipe/compare/v0.43...v0.43.2
 
 v0.43
 -----------------------
