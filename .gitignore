@@ -7,6 +7,8 @@ compile
 config.h
 config.h.in
 config.status
+config.guess
+config.sub
 configure
 depcomp
 install-sh
@@ -20,6 +22,8 @@ test-driver
 *.o
 src/git_hash.h
 src/nwipe
+/src/test_hotplug_policy
+/src/test_round_size
 tests/unit/test_round_size
 
 # Distribution
@@ -29,6 +33,7 @@ nwipe-*/
 # Logs / Test suite
 *.log
 *.trs
+/ci-artifacts/
 
 # Editors / OS
 .DS_Store
