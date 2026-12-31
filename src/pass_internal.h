@@ -29,6 +29,8 @@
 #include <errno.h>
 #include <limits.h>
 #include <unistd.h>
+#include <fcntl.h> /* posix_fadvise */
+#include <sys/ioctl.h>
 
 #include "nwipe.h"
 #include "context.h"
@@ -58,6 +60,7 @@ ssize_t nwipe_pwrite_with_retry( nwipe_context_t* c, int fd, const void* buf, si
 ssize_t nwipe_read_with_retry( nwipe_context_t* c, int fd, void* buf, size_t count );
 ssize_t nwipe_pread_with_retry( nwipe_context_t* c, int fd, void* buf, size_t count, off_t offset );
 int nwipe_fdatasync( nwipe_context_t* c, const char* f );
+void nwipe_drop_cache( nwipe_context_t* c, const char* f );
 
 void* nwipe_alloc_io_buffer( const nwipe_context_t* c, size_t size, int clear, const char* label );
 int nwipe_compute_sync_rate_for_device( const nwipe_context_t* c, size_t io_blocksize );

@@ -520,8 +520,9 @@ static int scatter_verify( nwipe_context_t* c,
     /* Reset pass byte counter */
     c->pass_done = 0;
 
-    /* Flush any pending writes to disk before starting */
+    /* Ensure all previous writes are on disk before we verify. */
     nwipe_fdatasync( c, __FUNCTION__ );
+    nwipe_drop_cache( c, __FUNCTION__ );
 
     /* Iterate over the entire visiting array */
     for( visit_index = 0; visit_index < plan->segment_count; visit_index++ )

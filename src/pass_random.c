@@ -768,6 +768,7 @@ int nwipe_random_forward_verify( NWIPE_METHOD_SIGNATURE )
 
     /* Ensure all previous writes are on disk before we verify. */
     nwipe_fdatasync( c, __FUNCTION__ );
+    nwipe_drop_cache( c, __FUNCTION__ );
 
     /* Reseed the PRNG so it produces the same stream as during the pass. */
     c->prng->init( &c->prng_state, &c->prng_seed );
@@ -990,6 +991,7 @@ int nwipe_random_reverse_verify( NWIPE_METHOD_SIGNATURE )
 
     /* Ensure all previous writes are on disk before we verify. */
     nwipe_fdatasync( c, __FUNCTION__ );
+    nwipe_drop_cache( c, __FUNCTION__ );
 
     /* Reseed the PRNG so it produces the same stream as during the pass. */
     c->prng->init( &c->prng_state, &c->prng_seed );

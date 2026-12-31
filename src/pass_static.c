@@ -848,8 +848,9 @@ int nwipe_static_forward_verify( NWIPE_METHOD_SIGNATURE, nwipe_pattern_t* patter
         memcpy( q, pattern->s, (size_t) pattern->length );
     }
 
-    /* Ensure all writes are flushed before verification. */
+    /* Ensure all previous writes are on disk before we verify. */
     nwipe_fdatasync( c, __FUNCTION__ );
+    nwipe_drop_cache( c, __FUNCTION__ );
 
     /* Rewind. */
     offset = lseek( c->device_fd, 0, SEEK_SET );
@@ -1091,8 +1092,9 @@ int nwipe_static_reverse_verify( NWIPE_METHOD_SIGNATURE, nwipe_pattern_t* patter
         memcpy( q, pattern->s, (size_t) pattern->length );
     }
 
-    /* Ensure all writes are flushed before verification. */
+    /* Ensure all previous writes are on disk before we verify. */
     nwipe_fdatasync( c, __FUNCTION__ );
+    nwipe_drop_cache( c, __FUNCTION__ );
 
     /* Reset pass byte counter */
     c->pass_done = 0;
