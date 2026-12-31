@@ -1,19 +1,20 @@
 name: ci-distro-packaging
 
 # Checks that *our code* builds cleanly the way distributions build it:
-# their compiler, their hardening/LTO flags, their debian/rules.
+# their compiler, their hardening/LTO flags, their debian/rules or spec file.
 #
 # It deliberately does NOT fail because of the distro's packaging lagging
 # behind (missing Build-Depends, Debian patches that no longer apply).
 # Those are the packager's job, not ours.
 #
 # debian/ comes from the Debian maintainer's git (Salsa); it is only used for
-# debian/rules (how configure/make are invoked). The Debian builds (deb,
-# deb-i386) treat compiler warnings as errors; the RPM builds don't (yet).
+# debian/rules (how configure/make are invoked).
 #
 # Same idea for Fedora and EPEL (AlmaLinux 8/9/10): the spec comes from Fedora
 # dist-git, Version/Release are overridden, Fedora's patches are dropped, and
 # rpmbuild builds our HEAD with Fedora/RHEL flags (Fedora defaults to LTO).
+#
+# All builds except deb-reprotest treat compiler warnings as errors.
 
 on: [push, pull_request]
 
