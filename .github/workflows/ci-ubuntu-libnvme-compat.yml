@@ -78,6 +78,10 @@ jobs:
             meson_flags: "-Dpython=disabled -Dopenssl=disabled -Dlibdbus=disabled -Djson-c=disabled -Dkeyutils=disabled -Dliburing=disabled -Ddocs=false -Dtests=false -Dexamples=false"
           - libnvme: "1.16.2"
             meson_flags: "-Dpython=disabled -Dopenssl=disabled -Dlibdbus=disabled -Djson-c=disabled -Dkeyutils=disabled -Dliburing=disabled -Ddocs=false -Dtests=false -Dexamples=false"
+          - libnvme: "1.17"
+            meson_flags: "-Dpython=disabled -Dopenssl=disabled -Dlibdbus=disabled -Djson-c=disabled -Dkeyutils=disabled -Dliburing=disabled -Ddocs=false -Dtests=false -Dexamples=false"
+          - libnvme: "1.17.1"
+            meson_flags: "-Dpython=disabled -Dopenssl=disabled -Dlibdbus=disabled -Djson-c=disabled -Dkeyutils=disabled -Dliburing=disabled -Ddocs=false -Dtests=false -Dexamples=false"
 
     env:
       LIBNVME_CONFIGURE_FLAG: ${{ matrix.libnvme == 'none' && '--without-libnvme' || '--with-libnvme' }}
