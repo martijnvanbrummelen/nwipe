@@ -51,6 +51,10 @@ It was created to run the DBAN erase engine on any Linux distribution, with bett
 
 Refer to our [CHANGELOG](./CHANGELOG.md) document to see exactly what's changed.
 
+On Linux, the opt-in `--hotplug` mode automatically wipes newly inserted block
+devices using the configured wipe method. It ignores devices already present
+at startup.
+
 ## Erasure methods
 
 The user can select from a variety of recognised secure erase methods, including:
