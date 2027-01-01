@@ -78,11 +78,15 @@ jobs:
             meson_flags: "-Dpython=disabled -Dopenssl=disabled -Dlibdbus=disabled -Djson-c=disabled -Dkeyutils=disabled -Dliburing=disabled -Ddocs=false -Dtests=false -Dexamples=false"
           - libnvme: "1.16.2"
             meson_flags: "-Dpython=disabled -Dopenssl=disabled -Dlibdbus=disabled -Djson-c=disabled -Dkeyutils=disabled -Dliburing=disabled -Ddocs=false -Dtests=false -Dexamples=false"
+          - libnvme: "1.17"
+            meson_flags: "-Dpython=disabled -Dopenssl=disabled -Dlibdbus=disabled -Djson-c=disabled -Dkeyutils=disabled -Dliburing=disabled -Ddocs=false -Dtests=false -Dexamples=false"
+          - libnvme: "1.17.1"
+            meson_flags: "-Dpython=disabled -Dopenssl=disabled -Dlibdbus=disabled -Djson-c=disabled -Dkeyutils=disabled -Dliburing=disabled -Ddocs=false -Dtests=false -Dexamples=false"
 
     env:
       LIBNVME_CONFIGURE_FLAG: ${{ matrix.libnvme == 'none' && '--without-libnvme' || '--with-libnvme' }}
-      BASE_CFLAGS: "-O2 -g -Werror -Wimplicit -Wimplicit-function-declaration -Wmissing-field-initializers"
-      BASE_CPPFLAGS: "-Wno-error=cpp"
+      CONFIGURE_CFLAGS: "-O2 -g -Wimplicit -Wimplicit-function-declaration -Wmissing-field-initializers"
+      CONFIGURE_CPPFLAGS: "-Wno-error=cpp"
 
     steps:
       - name: Checkout repository
@@ -155,14 +159,14 @@ jobs:
         run: |
           ./configure \
             "$LIBNVME_CONFIGURE_FLAG" \
-            CFLAGS="$BASE_CFLAGS" \
-            CPPFLAGS="$BASE_CPPFLAGS"
+            CFLAGS="$CONFIGURE_CFLAGS" \
+            CPPFLAGS="$CONFIGURE_CPPFLAGS"
 
+      # -Werror is only passed to make, so it can't break configure's test programs.
       - name: Compile nwipe
-        run: |
-          make \
-            CFLAGS="$BASE_CFLAGS" \
-            CPPFLAGS="$BASE_CPPFLAGS"
+        env:
+          MAKEFLAGS: "AM_CFLAGS=-Werror"
+        run: make
 
       - name: Verify nwipe
         run: |

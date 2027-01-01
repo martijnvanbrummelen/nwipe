@@ -74,6 +74,7 @@ typedef unsigned short u16;
 typedef unsigned char u8;
 
 /* Define ioctls that cannot be included. */
+#define BLKFLSBUF _IO( 0x12, 97 )
 #define BLKSSZGET _IO( 0x12, 104 )
 #define BLKBSZGET _IOR( 0x12, 112, size_t )
 #define BLKBSZSET _IOW( 0x12, 113, size_t )

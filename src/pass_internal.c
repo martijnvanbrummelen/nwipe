@@ -375,6 +375,29 @@ int nwipe_fdatasync( nwipe_context_t* c, const char* f )
 } /* nwipe_fdatasync */
 
 /*
+ * Best effort: Drop the device's pages from the kernel page cache, so that
+ * following verification reads the device and not our own writes back from
+ * memory. Call nwipe_fdatasync() first, as dirty pages are not dropped.
+ */
+void nwipe_drop_cache( nwipe_context_t* c, const char* f )
+{
+    int r;
+
+    r = posix_fadvise( c->device_fd, 0, 0, POSIX_FADV_DONTNEED );
+    if( r != 0 )
+    {
+        nwipe_perror( r, f, "posix_fadvise" );
+        nwipe_log( NWIPE_LOG_WARNING, "Unable to drop cached pages (fadvise) on '%s'.", c->device_name );
+    }
+
+    if( ioctl( c->device_fd, BLKFLSBUF, 0 ) != 0 )
+    {
+        nwipe_perror( errno, f, "ioctl(BLKFLSBUF)" );
+        nwipe_log( NWIPE_LOG_WARNING, "Unable to drop cached pages (BLKFLSBUF) on '%s'.", c->device_name );
+    }
+} /* nwipe_drop_cache */
+
+/*
  * Allocate an I/O buffer aligned to the device's logical sector size.
  *
  * This is done with posix_memalign() so that the buffer can safely be used

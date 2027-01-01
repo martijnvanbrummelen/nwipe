@@ -16,16 +16,17 @@ jobs:
       fail-fast: false
       matrix:
         # cflags:    passed to configure as CFLAGS (empty = configure's default)
+        # cxxflags:  passed to configure as CXXFLAGS (empty = configure's default)
         # makeflags: passed to make via MAKEFLAGS (e.g. to treat warnings as errors)
         # -std is set via CFLAGS, not CC: autoconf >= 2.70 appends -std=gnu11 to CC
         # when CC fails its C11 check, which would override a -std given in CC.
         include:
-          - { suffix: "",                    cflags: "",                     makeflags: "" }
-          - { suffix: "-warnings",           cflags: "-g -O0 -Wall -Wextra", makeflags: "" }
-          - { suffix: "-warnings-as-errors", cflags: "-g -O0 -Wall -Wextra", makeflags: "AM_CFLAGS=-Werror AM_CXXFLAGS=-Werror" }
-          - { suffix: "-std-c99", cflags: "-g -O2 -std=c99", makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
-          - { suffix: "-std-c11", cflags: "-g -O2 -std=c11", makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
-          - { suffix: "-std-c17", cflags: "-g -O2 -std=c17", makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
+          - { suffix: "",                    cflags: "",                     cxxflags: "",                     makeflags: "" }
+          - { suffix: "-warnings",           cflags: "-g -O0 -Wall -Wextra", cxxflags: "-g -O0 -Wall -Wextra", makeflags: "" }
+          - { suffix: "-warnings-as-errors", cflags: "-g -O0 -Wall -Wextra", cxxflags: "-g -O0 -Wall -Wextra", makeflags: "AM_CFLAGS=-Werror AM_CXXFLAGS=-Werror" }
+          - { suffix: "-std-c99",            cflags: "-g -O2 -std=c99",      cxxflags: "",                     makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
+          - { suffix: "-std-c11",            cflags: "-g -O2 -std=c11",      cxxflags: "",                     makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
+          - { suffix: "-std-c17",            cflags: "-g -O2 -std=c17",      cxxflags: "",                     makeflags: "AM_CFLAGS=-Werror=implicit-function-declaration" }
 
     steps:
       - name: Checkout repository
@@ -49,8 +50,12 @@ jobs:
       - name: Configure the program
         env:
           CONFIGURE_CFLAGS: ${{ matrix.cflags }}
-        # CFLAGS is only passed when set, so an empty entry gets configure's default (-g -O2).
-        run: ./configure ${CONFIGURE_CFLAGS:+"CFLAGS=$CONFIGURE_CFLAGS"} --with-libnvme
+          CONFIGURE_CXXFLAGS: ${{ matrix.cxxflags }}
+        # Flags are only passed when set, so an empty entry gets configure's default (-g -O2).
+        run: |
+          ./configure \
+            ${CONFIGURE_CFLAGS:+"CFLAGS=$CONFIGURE_CFLAGS"} \
+            ${CONFIGURE_CXXFLAGS:+"CXXFLAGS=$CONFIGURE_CXXFLAGS"}
 
       - name: Compile the program
         env:
@@ -84,12 +89,14 @@ jobs:
         run: ./autogen.sh
 
       - name: Configure the program with more warnings
-        run: ./configure CFLAGS="$COMMON_FLAGS $C_ONLY_FLAGS" CXXFLAGS="$COMMON_FLAGS" --with-libnvme
+        run: ./configure CFLAGS="$COMMON_FLAGS $C_ONLY_FLAGS" CXXFLAGS="$COMMON_FLAGS"
 
       # -fanalyzer is C-only; GCC's analyzer doesn't properly support C++ yet.
       - name: Compile the program
+        shell: bash
         run: make CFLAGS="$COMMON_FLAGS $C_ONLY_FLAGS -fanalyzer" CXXFLAGS="$COMMON_FLAGS" 2>&1 | tee build.log
 
       - name: Summarize warnings by flag
         if: always()
+        shell: bash
         run: grep 'warning:' build.log | sort -u | grep -o '\[-W[^]]*\]' | sort | uniq -c | sort -rn || echo "No warnings."
